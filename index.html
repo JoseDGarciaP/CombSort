@@ -4,178 +4,237 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Misión Comb Sort</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
+:root{
+  --bg:#060c18;
+  --surface:#0b1628;
+  --surface2:#0f1e35;
+  --border:#1a3050;
+  --border2:#1e3a5f;
+  --blue:#3b82f6;
+  --blue-dark:#1d4ed8;
+  --blue-dim:#0c2a4a;
+  --green:#10b981;
+  --amber:#f59e0b;
+  --red:#ef4444;
+  --text:#f1f5f9;
+  --text-muted:#64748b;
+  --text-dim:#334155;
+  --mono:'Space Mono',monospace;
+  --display:'Syne',sans-serif;
+}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:'Segoe UI',Arial,sans-serif;background:#080f1e;color:#f1f5f9;min-height:100vh}
+body{font-family:var(--display);background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── STARFIELD ── */
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.stars::before,.stars::after{content:'';position:absolute;inset:0;background-image:
+  radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,.5) 0%, transparent 100%),
+  radial-gradient(1px 1px at 25% 40%, rgba(255,255,255,.3) 0%, transparent 100%),
+  radial-gradient(1.5px 1.5px at 40% 8%, rgba(255,255,255,.4) 0%, transparent 100%),
+  radial-gradient(1px 1px at 55% 60%, rgba(255,255,255,.35) 0%, transparent 100%),
+  radial-gradient(1px 1px at 70% 25%, rgba(255,255,255,.45) 0%, transparent 100%),
+  radial-gradient(1.5px 1.5px at 85% 75%, rgba(255,255,255,.3) 0%, transparent 100%),
+  radial-gradient(1px 1px at 90% 10%, rgba(255,255,255,.5) 0%, transparent 100%),
+  radial-gradient(1px 1px at 5% 80%, rgba(255,255,255,.25) 0%, transparent 100%),
+  radial-gradient(1px 1px at 62% 90%, rgba(255,255,255,.4) 0%, transparent 100%),
+  radial-gradient(1.5px 1.5px at 33% 70%, rgba(255,255,255,.3) 0%, transparent 100%),
+  radial-gradient(1px 1px at 48% 45%, rgba(255,255,255,.35) 0%, transparent 100%),
+  radial-gradient(1px 1px at 78% 50%, rgba(255,255,255,.2) 0%, transparent 100%),
+  radial-gradient(1px 1px at 18% 55%, rgba(255,255,255,.4) 0%, transparent 100%),
+  radial-gradient(1.5px 1.5px at 93% 38%, rgba(255,255,255,.3) 0%, transparent 100%),
+  radial-gradient(1px 1px at 7% 32%, rgba(255,255,255,.45) 0%, transparent 100%);}
+.stars::after{background-size:400px 400px;animation:twinkle 8s ease-in-out infinite alternate;}
+@keyframes twinkle{0%{opacity:.6}100%{opacity:1}}
 
 /* ── MENÚ ── */
-.menu-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;position:relative;overflow:hidden}
-.menu-bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(37,99,235,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(37,99,235,.06) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
-.menu-glow{position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:600px;height:300px;background:radial-gradient(ellipse at center,rgba(37,99,235,.18) 0%,transparent 70%);pointer-events:none}
-.menu-inner{position:relative;z-index:1;width:100%;max-width:860px;text-align:center}
-.menu-tag{display:inline-block;background:#1e3a8a;color:#93c5fd;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 14px;border-radius:20px;border:1px solid #1d4ed8;margin-bottom:1.5rem}
-.menu-title{font-size:clamp(36px,6vw,64px);font-weight:900;letter-spacing:-1px;line-height:1.05;margin-bottom:1rem;color:#f8fafc}
-.menu-title span{color:#3b82f6}
-.menu-subtitle{font-size:16px;color:#64748b;max-width:520px;margin:0 auto 2.5rem;line-height:1.7}
-.divider{width:48px;height:3px;background:#2563eb;border-radius:2px;margin:0 auto 2.5rem}
-.levels-label{font-size:11px;color:#475569;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem;text-align:left}
-.level-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:2rem;text-align:left}
-.level-card{background:#0d1b2e;border:1px solid #1e3a5f;border-radius:14px;padding:1.25rem 1.25rem 1rem;cursor:pointer;transition:border-color .2s,transform .15s,background .2s;position:relative;overflow:hidden}
-.level-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:#1d4ed8;opacity:0;transition:opacity .2s}
-.level-card:hover{border-color:#3b82f6;background:#0f2040;transform:translateY(-2px)}
-.level-card:hover::before{opacity:1}
-.lc-num{font-size:11px;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem}
-.lc-title{font-size:17px;font-weight:700;color:#f1f5f9;margin-bottom:.3rem}
-.lc-planet{font-size:12px;color:#64748b;margin-bottom:.75rem}
-.lc-crew{display:flex;gap:4px;margin-bottom:.75rem}
-.crew-dot{width:8px;height:8px;border-radius:50%;background:#1d4ed8}
-.lc-badge{display:inline-block;font-size:10px;font-weight:700;color:#3b82f6;background:#0c2a4a;padding:3px 8px;border-radius:4px;border:1px solid #1d4ed8}
-.menu-footer{font-size:11px;color:#334155;margin-top:1rem}
+.menu-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;position:relative;z-index:1}
+.menu-glow{position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse at center,rgba(37,99,235,.12) 0%,transparent 65%);pointer-events:none;z-index:0}
+.menu-inner{position:relative;z-index:1;width:100%;max-width:900px;text-align:center}
+.menu-tag{display:inline-block;background:#1e3a8a;color:#93c5fd;font-size:10px;font-weight:700;font-family:var(--mono);letter-spacing:.18em;text-transform:uppercase;padding:5px 16px;border-radius:20px;border:1px solid var(--blue-dark);margin-bottom:1.5rem}
+.menu-title{font-size:clamp(40px,6vw,72px);font-weight:900;line-height:1.0;margin-bottom:1rem;color:#f8fafc;letter-spacing:-2px}
+.menu-title span{color:var(--blue)}
+.menu-subtitle{font-size:15px;color:var(--text-muted);max-width:500px;margin:0 auto 2.5rem;line-height:1.75;font-family:var(--mono);font-weight:400}
+.divider{width:48px;height:3px;background:var(--blue-dark);border-radius:2px;margin:0 auto 2.5rem}
+.levels-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.14em;margin-bottom:1rem;text-align:left;font-family:var(--mono)}
+.level-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:2rem;text-align:left}
+.level-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.35rem 1.35rem 1.1rem;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.level-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;opacity:0;transition:opacity .2s;border-radius:0 0 16px 16px}
+.level-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 8px 32px rgba(37,99,235,.15)}
+.level-card:hover::after{opacity:1}
+.lc-num{font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.14em;margin-bottom:.55rem;font-family:var(--mono)}
+.lc-title{font-size:17px;font-weight:800;color:var(--text);margin-bottom:.3rem}
+.lc-planet{font-size:12px;color:var(--text-muted);margin-bottom:.8rem;font-family:var(--mono)}
+.lc-crew{display:flex;gap:5px;margin-bottom:.8rem;flex-wrap:wrap}
+.crew-dot{width:8px;height:8px;border-radius:50%;background:var(--blue-dark)}
+.lc-badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 10px;border-radius:5px;border:1px solid;font-family:var(--mono)}
+.menu-footer{font-size:10px;color:var(--text-dim);margin-top:1rem;font-family:var(--mono)}
 
 /* ── INTRO ── */
-.intro-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1.5rem}
-.intro-card{background:#0d1b2e;border:1px solid #1e3a5f;border-radius:20px;padding:2rem 2.25rem;max-width:600px;width:100%}
-.intro-back{font-size:12px;color:#3b82f6;cursor:pointer;margin-bottom:1.5rem;display:inline-flex;align-items:center;gap:4px;background:none;border:none;padding:0;font-family:inherit;font-weight:600}
+.intro-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1.5rem;position:relative;z-index:1}
+.intro-card{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:2rem 2.25rem;max-width:600px;width:100%;animation:fadeUp .35s ease}
+.intro-back{font-size:12px;color:var(--blue);cursor:pointer;margin-bottom:1.5rem;display:inline-flex;align-items:center;gap:5px;background:none;border:none;padding:0;font-family:var(--mono);font-weight:700;transition:color .15s}
 .intro-back:hover{color:#60a5fa}
-.intro-lvl-tag{display:inline-block;background:#1e3a8a;color:#93c5fd;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:20px;border:1px solid #1d4ed8;margin-bottom:1rem}
-.intro-title{font-size:26px;font-weight:800;color:#f8fafc;margin-bottom:.3rem}
-.intro-sub{font-size:14px;color:#64748b;margin-bottom:1.5rem}
-.how-box{background:#080f1e;border-radius:10px;padding:1rem 1.25rem;border:1px solid #1e293b;margin-bottom:1.5rem}
-.how-box h4{font-size:12px;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem}
-.how-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:.6rem}
+.intro-lvl-tag{display:inline-block;background:#1e3a8a;color:#93c5fd;font-size:10px;font-weight:700;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:4px 12px;border-radius:20px;border:1px solid var(--blue-dark);margin-bottom:1rem}
+.intro-title{font-size:28px;font-weight:900;color:#f8fafc;margin-bottom:.3rem}
+.intro-sub{font-size:13px;color:var(--text-muted);margin-bottom:1.5rem;font-family:var(--mono)}
+.how-box{background:var(--bg);border-radius:12px;padding:1rem 1.25rem;border:1px solid #1e293b;margin-bottom:1.5rem}
+.how-box h4{font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.14em;margin-bottom:.85rem;font-family:var(--mono)}
+.how-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:.65rem}
 .how-step:last-child{margin-bottom:0}
-.step-num{min-width:22px;height:22px;border-radius:50%;background:#1e3a8a;color:#93c5fd;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
-.step-text{font-size:13px;color:#94a3b8;line-height:1.5}
+.step-num{min-width:22px;height:22px;border-radius:50%;background:#1e3a8a;color:#93c5fd;font-size:11px;font-weight:700;font-family:var(--mono);display:flex;align-items:center;justify-content:center;margin-top:1px;flex-shrink:0}
+.step-text{font-size:13px;color:#94a3b8;line-height:1.55;font-family:var(--mono)}
 .step-text b{color:#e2e8f0}
 .intro-btns{display:flex;gap:10px;flex-wrap:wrap}
 
 /* ── JUEGO ── */
-.game-page{min-height:100vh;display:flex;flex-direction:column;background:#080f1e}
-.game-topbar{display:flex;align-items:center;justify-content:space-between;padding:.9rem 2rem;background:#0a1628;border-bottom:1px solid #1e3a5f;flex-wrap:wrap;gap:10px}
-.game-title-sm{font-size:15px;font-weight:700;color:#f1f5f9}
-.game-title-sm span{color:#3b82f6}
+.game-page{min-height:100vh;display:flex;flex-direction:column;background:var(--bg);position:relative;z-index:1}
+.game-topbar{display:flex;align-items:center;justify-content:space-between;padding:.85rem 2rem;background:rgba(10,22,40,.95);border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+.game-title-sm{font-size:14px;font-weight:800;color:var(--text)}
+.game-title-sm span{color:var(--blue)}
 .hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.hud-chip{background:#080f1e;border-radius:8px;padding:6px 14px;font-size:12px;color:#475569;border:1px solid #1e293b}
-.hud-chip b{font-weight:700;color:#f1f5f9;font-size:14px}
-.hud-lives{display:flex;gap:4px;align-items:center;padding:6px 12px;background:#080f1e;border-radius:8px;border:1px solid #1e293b}
-.live-pip{font-size:18px;line-height:1;transition:filter .2s,opacity .2s}
-.live-pip.lost{filter:grayscale(1);opacity:.25}
-.game-body{flex:1;display:grid;grid-template-columns:1fr 340px;gap:0;max-width:1200px;width:100%;margin:0 auto;padding:1.5rem 2rem;gap:1.5rem}
+.hud-chip{background:var(--bg);border-radius:8px;padding:5px 12px;font-size:11px;color:var(--text-muted);border:1px solid #1e293b;font-family:var(--mono)}
+.hud-chip b{font-weight:700;color:var(--text);font-size:13px}
+.hud-lives{display:flex;gap:3px;align-items:center;padding:5px 10px;background:var(--bg);border-radius:8px;border:1px solid #1e293b}
+.live-pip{font-size:17px;line-height:1;transition:filter .3s,opacity .3s,transform .3s}
+.live-pip.lost{filter:grayscale(1);opacity:.2;transform:scale(.8)}
+.game-body{flex:1;display:grid;grid-template-columns:1fr 340px;gap:1.5rem;max-width:1200px;width:100%;margin:0 auto;padding:1.5rem 2rem}
 .game-left{display:flex;flex-direction:column;gap:1rem}
 .game-right{display:flex;flex-direction:column;gap:1rem}
 .progress-row{display:flex;gap:10px;align-items:center}
-.progress-track{flex:1;height:5px;background:#1e293b;border-radius:4px;overflow:hidden}
-.progress-fill{height:100%;background:#2563eb;border-radius:4px;transition:width .4s}
-.progress-label{font-size:11px;color:#334155;white-space:nowrap}
+.progress-track{flex:1;height:4px;background:#1e293b;border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue-dark),var(--blue));border-radius:4px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.progress-label{font-size:10px;color:var(--text-dim);white-space:nowrap;font-family:var(--mono)}
 .legend-row{display:flex;gap:16px;flex-wrap:wrap}
-.leg{display:flex;align-items:center;gap:6px;font-size:12px;color:#475569}
-.leg-dot{width:10px;height:10px;border-radius:50%}
-.scene{background:#0d1b2e;border-radius:16px;padding:1.5rem;border:1px solid #1e3a5f;flex:1}
-.scene-label{font-size:10px;color:#334155;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem;font-weight:700}
+.leg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);font-family:var(--mono)}
+.leg-dot{width:9px;height:9px;border-radius:50%}
+.scene{background:var(--surface);border-radius:16px;padding:1.5rem;border:1px solid var(--border2);flex:1}
+.scene-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem;font-weight:700;font-family:var(--mono)}
 .crew-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
-.astronaut{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border-radius:14px;border:2px solid transparent;min-width:68px;transition:border-color .2s,background .2s,transform .15s}
-.astronaut.comparing{border-color:#f59e0b;background:#130e00;transform:translateY(-4px)}
-.astronaut.sorted{border-color:#10b981;background:#001a0f}
-.astronaut.normal{border-color:#1e293b;background:#080f1e}
+.astronaut{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border-radius:14px;border:2px solid transparent;min-width:68px;transition:border-color .25s,background .25s,transform .25s}
+.astronaut.comparing{border-color:var(--amber);background:#130e00;transform:translateY(-5px)}
+.astronaut.sorted{border-color:var(--green);background:#001a0f}
+.astronaut.normal{border-color:#1e293b;background:var(--bg)}
 .suit{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px}
-.name-tag{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
-.rank-badge{font-size:11px;color:#64748b;background:#0a1628;border-radius:5px;padding:3px 8px;border:1px solid #1e293b;font-weight:600}
+.name-tag{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap;font-family:var(--mono)}
+.rank-badge{font-size:11px;color:var(--text-muted);background:var(--surface);border-radius:5px;padding:3px 8px;border:1px solid #1e293b;font-weight:700;font-family:var(--mono)}
 .rank-badge.highlighted{color:#fbbf24;border-color:#78350f;background:#1a1200}
-.panel{background:#0d1b2e;border-radius:16px;padding:1.25rem 1.5rem;border:1px solid #1e3a5f}
-.panel-label{font-size:10px;color:#334155;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.85rem;font-weight:700}
+.panel{background:var(--surface);border-radius:16px;padding:1.25rem 1.5rem;border:1px solid var(--border2)}
+.panel-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.12em;margin-bottom:.85rem;font-weight:700;font-family:var(--mono)}
 .gap-row{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.gap-slot{width:44px;text-align:center;font-size:11px;color:#334155;padding:2px 0}
+.gap-slot{width:44px;text-align:center;font-size:11px;color:var(--text-dim);padding:2px 0;font-family:var(--mono)}
 .gap-slot.active{color:#38bdf8;font-weight:700}
-.gap-bridge{font-size:12px;color:#f59e0b;font-weight:700;white-space:nowrap;padding:3px 8px;background:#1a1200;border-radius:5px;border:1px solid #3d2a00;margin:0 2px}
+.gap-bridge{font-size:11px;color:var(--amber);font-weight:700;white-space:nowrap;padding:3px 10px;background:#1a1200;border-radius:5px;border:1px solid #3d2a00;margin:0 2px;font-family:var(--mono)}
 .gap-sep{color:#1e293b;font-size:10px;padding:0 1px}
-.compare-card{background:#060e1e;border-radius:14px;padding:1.25rem 1.5rem;border:1px solid #1e3a8a}
+.compare-card{background:#060e1e;border-radius:16px;padding:1.25rem 1.5rem;border:1px solid #1e3a8a}
+.compare-card-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-bottom:.85rem;font-family:var(--mono)}
 .compare-vs{display:flex;align-items:center;gap:1rem;margin-bottom:.85rem}
-.compare-astronaut{flex:1;background:#0a1628;border-radius:10px;padding:.85rem;text-align:center;border:1px solid #1e293b}
+.compare-astronaut{flex:1;background:var(--surface);border-radius:12px;padding:.85rem;text-align:center;border:1px solid var(--border)}
 .compare-astronaut .suit-lg{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto .5rem}
-.compare-astronaut .ca-name{font-size:13px;font-weight:700;color:#93c5fd}
-.compare-astronaut .ca-pos{font-size:11px;color:#334155;margin-bottom:.3rem}
-.compare-astronaut .ca-rank{font-size:24px;font-weight:900;color:#fbbf24}
-.compare-astronaut .ca-rank-label{font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.06em}
-.vs-badge{font-size:13px;font-weight:700;color:#334155;flex-shrink:0}
-.compare-question{font-size:13px;color:#64748b;line-height:1.5;text-align:center}
-.msg-box{border-radius:10px;padding:.85rem 1rem;font-size:13px;line-height:1.6;border:1px solid transparent}
+.compare-astronaut .ca-name{font-size:13px;font-weight:800;color:#93c5fd;font-family:var(--mono)}
+.compare-astronaut .ca-pos{font-size:10px;color:var(--text-dim);margin-bottom:.3rem;font-family:var(--mono)}
+.compare-astronaut .ca-rank{font-size:26px;font-weight:900;color:#fbbf24;font-family:var(--mono)}
+.compare-astronaut .ca-rank-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--mono)}
+.vs-badge{font-size:12px;font-weight:700;color:var(--text-dim);flex-shrink:0;font-family:var(--mono)}
+.compare-question{font-size:12px;color:var(--text-muted);line-height:1.55;text-align:center;font-family:var(--mono)}
+.msg-box{border-radius:10px;padding:.85rem 1rem;font-size:12px;line-height:1.65;border:1px solid transparent;margin-top:.75rem;font-family:var(--mono);animation:fadeUp .2s ease}
 .msg-box.good{background:#001a0f;border-color:#065f46;color:#6ee7b7}
 .msg-box.bad{background:#1a0505;border-color:#7f1d1d;color:#fca5a5}
 .msg-box.warn{background:#1a0f00;border-color:#78350f;color:#fcd34d}
 .action-btns{display:flex;flex-direction:column;gap:10px}
-.btn-swap{background:#2563eb;color:#fff;border:1px solid #2563eb;font-size:15px;padding:13px;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:700;transition:background .15s;width:100%;text-align:center}
-.btn-swap:hover{background:#1d4ed8}
-.btn-noswap{background:transparent;color:#f1f5f9;border:1px solid #334155;font-size:15px;padding:13px;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:700;transition:background .15s;width:100%;text-align:center}
-.btn-noswap:hover{background:#0d1b2e}
-.btn-exit-sm{background:transparent;color:#334155;border:none;font-size:12px;padding:4px;cursor:pointer;font-family:inherit;text-align:center;width:100%}
-.btn-exit-sm:hover{color:#64748b}
-.stats-footer{font-size:11px;color:#1e293b;text-align:center;padding:.5rem 0}
+.btn-swap{background:var(--blue-dark);color:#fff;border:1px solid var(--blue);font-size:15px;padding:14px;border-radius:12px;cursor:pointer;font-family:var(--display);font-weight:800;transition:background .15s,transform .1s,box-shadow .15s;width:100%;text-align:center;letter-spacing:.01em}
+.btn-swap:hover{background:var(--blue);box-shadow:0 4px 20px rgba(59,130,246,.3);transform:translateY(-1px)}
+.btn-swap:active{transform:translateY(0)}
+.btn-noswap{background:transparent;color:var(--text);border:1px solid #334155;font-size:15px;padding:14px;border-radius:12px;cursor:pointer;font-family:var(--display);font-weight:800;transition:background .15s,transform .1s;width:100%;text-align:center}
+.btn-noswap:hover{background:var(--surface);transform:translateY(-1px)}
+.btn-noswap:active{transform:translateY(0)}
+.btn-exit-sm{background:transparent;color:var(--text-dim);border:none;font-size:11px;padding:4px;cursor:pointer;font-family:var(--mono);text-align:center;width:100%;transition:color .15s}
+.btn-exit-sm:hover{color:var(--text-muted)}
+.stats-footer{font-size:10px;color:#1e293b;text-align:center;padding:.5rem 0;font-family:var(--mono)}
+
+/* ── DONE ── */
+.done-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1.5rem;position:relative;z-index:1}
+.done-card{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:2.25rem 2.5rem;max-width:560px;width:100%;text-align:center;animation:fadeUp .35s ease}
+.stars-row{font-size:32px;letter-spacing:8px;margin-bottom:.75rem}
+.done-title{font-size:30px;font-weight:900;color:#f8fafc;margin-bottom:.25rem}
+.done-score{font-size:60px;font-weight:900;color:var(--blue);letter-spacing:-3px;margin:.5rem 0;font-family:var(--mono)}
+.done-score span{font-size:18px;color:var(--text-muted);font-weight:400;letter-spacing:0}
+.done-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0 1.5rem}
+.done-stat{background:var(--bg);border-radius:10px;padding:.85rem;border:1px solid #1e293b}
+.done-stat-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;font-family:var(--mono)}
+.done-stat-val{font-size:24px;font-weight:700;color:var(--text);font-family:var(--mono)}
+.done-msg{font-size:13px;color:var(--text-muted);margin-bottom:1.25rem;line-height:1.65;font-family:var(--mono)}
+.done-tip{background:var(--bg);border-radius:12px;padding:1rem 1.1rem;text-align:left;margin-bottom:1.5rem;font-size:12px;color:var(--text-muted);line-height:1.9;border:1px solid #1e293b;font-family:var(--mono)}
+.done-tip b{color:#cbd5e1}
+.done-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* ── BUTTONS GENÉRICOS ── */
+button{font-family:inherit}
+.btn-primary{background:var(--blue-dark);color:#fff;border:1px solid var(--blue);font-size:13px;padding:10px 22px;border-radius:10px;cursor:pointer;font-weight:800;font-family:var(--display);transition:background .15s,transform .1s,box-shadow .15s}
+.btn-primary:hover{background:var(--blue);box-shadow:0 4px 20px rgba(59,130,246,.25);transform:translateY(-1px)}
+.btn-secondary{background:transparent;color:#cbd5e1;border:1px solid #334155;font-size:13px;padding:10px 22px;border-radius:10px;cursor:pointer;font-weight:700;font-family:var(--display);transition:background .15s,transform .1s}
+.btn-secondary:hover{background:var(--surface);transform:translateY(-1px)}
+
+/* ── KEYBOARD HINT ── */
+.kbd-hint{display:flex;gap:12px;justify-content:center;font-size:10px;color:var(--text-dim);font-family:var(--mono);margin-top:4px}
+.kbd{background:#0a1628;border:1px solid #1e293b;border-radius:4px;padding:2px 7px;color:#475569}
+
+/* ── ANIMACIONES ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
 @media(max-width:800px){
   .game-body{grid-template-columns:1fr;padding:1rem}
   .game-right{order:-1}
   .compare-vs{gap:.5rem}
   .compare-astronaut .suit-lg{width:48px;height:48px;font-size:22px}
   .compare-astronaut .ca-rank{font-size:20px}
+  .kbd-hint{display:none}
 }
-
-/* ── DONE ── */
-.done-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1.5rem}
-.done-card{background:#0d1b2e;border:1px solid #1e3a5f;border-radius:20px;padding:2rem 2.25rem;max-width:560px;width:100%;text-align:center}
-.stars-row{font-size:30px;letter-spacing:6px;margin-bottom:.75rem}
-.done-title{font-size:28px;font-weight:800;color:#f8fafc;margin-bottom:.25rem}
-.done-score{font-size:56px;font-weight:900;color:#3b82f6;letter-spacing:-2px;margin:.5rem 0}
-.done-score span{font-size:18px;color:#475569;font-weight:400;letter-spacing:0}
-.done-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0 1.5rem}
-.done-stat{background:#080f1e;border-radius:8px;padding:.75rem;border:1px solid #1e293b}
-.done-stat-label{font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
-.done-stat-val{font-size:22px;font-weight:700;color:#f1f5f9}
-.done-msg{font-size:14px;color:#64748b;margin-bottom:1.25rem;line-height:1.6}
-.done-tip{background:#080f1e;border-radius:10px;padding:.85rem 1rem;text-align:left;margin-bottom:1.5rem;font-size:12px;color:#475569;line-height:1.8;border:1px solid #1e293b}
-.done-tip b{color:#cbd5e1}
-.done-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-
-/* ── BUTTONS GENERICOS ── */
-button{font-family:inherit}
-.btn-primary{background:#2563eb;color:#fff;border:1px solid #2563eb;font-size:13px;padding:9px 20px;border-radius:9px;cursor:pointer;font-weight:700;transition:background .15s}
-.btn-primary:hover{background:#1d4ed8}
-.btn-secondary{background:transparent;color:#cbd5e1;border:1px solid #334155;font-size:13px;padding:9px 20px;border-radius:9px;cursor:pointer;font-weight:600;transition:background .15s}
-.btn-secondary:hover{background:#0d1b2e}
-
 @media(max-width:480px){
-  .menu-title{font-size:32px}
+  .menu-title{font-size:34px}
   .level-grid{grid-template-columns:1fr 1fr}
-  .done-stats{grid-template-columns:repeat(3,1fr)}
-  .suit{width:38px;height:38px;font-size:17px}
-  .astronaut{min-width:46px}
+  .suit{width:40px;height:40px;font-size:18px}
+  .astronaut{min-width:48px;padding:8px 6px}
 }
 </style>
 </head>
 <body>
+<div class="stars"></div>
 <div id="app"></div>
 
 <script>
+/* ── Datos ── */
 const ASTRONAUTS=[
-  {name:'Andrés',emoji:'👩‍🚀',color:'#1e3a5f'},
-  {name:'Valeria',emoji:'🧑‍🚀',color:'#1a3d2b'},
-  {name:'Carlos',emoji:'👩‍🚀',color:'#3d1a1a'},
-  {name:'Diana',emoji:'🧑‍🚀',color:'#2d1f4a'},
-  {name:'Emilio',emoji:'👩‍🚀',color:'#3d2a00'},
-  {name:'Fiona',emoji:'🧑‍🚀',color:'#3a1a2e'},
-  {name:'Gustavo',emoji:'👩‍🚀',color:'#1a3a0a'},
-  {name:'Helena',emoji:'🧑‍🚀',color:'#2a2a2a'},
-  {name:'Iván',emoji:'👩‍🚀',color:'#3a1010'},
-  {name:'Julia',emoji:'🧑‍🚀',color:'#1a1a3d'},
+  {name:'Andrés', emoji:'👨‍🚀', color:'#1e3a5f'},
+  {name:'Valeria',emoji:'👩‍🚀', color:'#1a3d2b'},
+  {name:'Carlos', emoji:'👨‍🚀', color:'#3d1a1a'},
+  {name:'Diana',  emoji:'👩‍🚀', color:'#2d1f4a'},
+  {name:'Emilio', emoji:'👨‍🚀', color:'#3d2a00'},
+  {name:'Fiona',  emoji:'👩‍🚀', color:'#3a1a2e'},
+  {name:'Gustavo',emoji:'👨‍🚀', color:'#1a3a0a'},
+  {name:'Helena', emoji:'👩‍🚀', color:'#2a2a3a'},
+  {name:'Iván',   emoji:'👨‍🚀', color:'#3a1010'},
+  {name:'Julia',  emoji:'👩‍🚀', color:'#1a1a3d'},
 ];
 const SHRINK=1.3;
 const LEVELS=[
-  {n:4, label:'Misión Lunar',   planet:'Luna',         diff:'Iniciante',   color:'#10b981'},
-  {n:6, label:'Órbita Terrestre',planet:'Estación ISS', diff:'Intermedio',  color:'#3b82f6'},
-  {n:8, label:'Misión a Marte', planet:'Marte',        diff:'Avanzado',    color:'#f59e0b'},
-  {n:10,label:'Viaje Interestelar',planet:'Kepler-452b',diff:'Experto',     color:'#ef4444'},
+  {n:4, label:'Misión Lunar',     planet:'Luna',          diff:'Iniciante',   color:'#10b981'},
+  {n:6, label:'Órbita Terrestre', planet:'Estación ISS',  diff:'Intermedio',  color:'#3b82f6'},
+  {n:8, label:'Misión a Marte',   planet:'Marte',         diff:'Avanzado',    color:'#f59e0b'},
+  {n:10,label:'Viaje Interestelar',planet:'Kepler-452b',  diff:'Experto',     color:'#ef4444'},
 ];
 
 let state={};
+
+/* ── Teclado: S = swap, N = no swap ── */
+document.addEventListener('keydown',e=>{
+  if(state.done||!state.started)return;
+  if(e.key==='s'||e.key==='S'){handleSwap();}
+  if(e.key==='n'||e.key==='N'){handleNoSwap();}
+});
 
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 
@@ -185,8 +244,9 @@ function initLevel(lvl){
   const ranks=shuffle([...Array(n).keys()].map(i=>i+1));
   const crew=pool.map((a,i)=>({...a,rank:ranks[i]}));
   const gap=Math.max(1,Math.floor(n/SHRINK));
+  // Las vidas se reinician por nivel (corrige bug original)
   state={lvl,n,crew,gap,pass:1,i:0,swaps:0,comps:0,
-    score:state.score||0,lives:state.lives!=null?state.lives:3,
+    score:state.score||0, lives:3,
     mistakes:0,sortedIndices:new Set(),done:false,started:false,
     swappedThisPass:false,lastMsg:null};
   computeCurrentPair();render();
@@ -225,11 +285,11 @@ function handleSwap(){
   if(need){
     [state.crew[i],state.crew[j]]=[state.crew[j],state.crew[i]];
     state.swaps++;state.swappedThisPass=true;state.score+=15;
-    state.lastMsg={text:`Correcto — ${a.name} (rango ${a.rank}) estaba antes que ${b.name} (rango ${b.rank}). Intercambiados. +15 pts`,type:'good'};
+    state.lastMsg={text:`✓ Correcto — ${a.name} (rango ${a.rank}) iba antes que ${b.name} (rango ${b.rank}). Intercambiados. +15 pts`,type:'good'};
   } else {
     state.lives--;state.mistakes++;
-    state.lastMsg={text:`Incorrecto — ${a.name} (rango ${a.rank}) ya estaba bien antes que ${b.name} (rango ${b.rank}). No era necesario intercambiar. −1 vida`,type:'bad'};
-    if(state.lives<=0){state.lastMsg.text+=' · Sin vidas, continuando...';state.i++;computeCurrentPair();render();return;}
+    state.lastMsg={text:`✗ Incorrecto — ${a.name} (rango ${a.rank}) ya estaba en orden respecto a ${b.name} (rango ${b.rank}). No hacía falta intercambiar. −1 vida`,type:'bad'};
+    if(state.lives<=0){state.lastMsg.text+=' · Sin vidas — el intercambio se deshace y continúa.';state.i++;computeCurrentPair();render();return;}
   }
   state.i++;computeCurrentPair();render();
 }
@@ -241,14 +301,14 @@ function handleNoSwap(){
   state.comps++;const need=a.rank>b.rank;
   if(!need){
     state.score+=10;
-    state.lastMsg={text:`Correcto — ${a.name} (${a.rank}) ya va antes que ${b.name} (${b.rank}). Sin intercambio necesario. +10 pts`,type:'good'};
+    state.lastMsg={text:`✓ Correcto — ${a.name} (rango ${a.rank}) ya va antes que ${b.name} (rango ${b.rank}). +10 pts`,type:'good'};
   } else {
     state.lives--;state.mistakes++;
-    state.lastMsg={text:`Incorrecto — ${a.name} tiene rango ${a.rank} y ${b.name} tiene rango ${b.rank}. El mayor debe ir después, hay que intercambiar. −1 vida`,type:'bad'};
+    state.lastMsg={text:`✗ Incorrecto — ${a.name} tiene rango ${a.rank} y ${b.name} tiene rango ${b.rank}. El de mayor rango debe ir después, había que intercambiar. −1 vida`,type:'bad'};
     if(state.lives<=0){
       [state.crew[i],state.crew[j]]=[state.crew[j],state.crew[i]];
       state.swaps++;state.swappedThisPass=true;
-      state.lastMsg.text+=' · Sin vidas, continuando...';
+      state.lastMsg.text+=' · Sin vidas — el intercambio se aplica automáticamente.';
       state.i++;computeCurrentPair();render();return;
     }
   }
@@ -267,23 +327,22 @@ function render(){
 function renderMenu(app){
   const levelCards=LEVELS.map((l,i)=>{
     const dots=Array(l.n).fill(`<div class="crew-dot"></div>`).join('');
-    return `<div class="level-card" onclick="selectLevel(${i})">
+    return `<div class="level-card" onclick="selectLevel(${i})" style="--accent:${l.color}">
       <div class="lc-num">Nivel ${i+1}</div>
       <div class="lc-title">${l.label}</div>
       <div class="lc-planet">${l.planet} &mdash; ${l.n} astronautas</div>
       <div class="lc-crew">${dots}</div>
-      <div class="lc-badge" style="color:${l.color};background:transparent;border-color:${l.color}20">${l.diff}</div>
+      <div class="lc-badge" style="color:${l.color};border-color:${l.color}40;background:${l.color}10">${l.diff}</div>
     </div>`;
   }).join('');
 
   app.innerHTML=`
   <div class="menu-wrap">
-    <div class="menu-bg-grid"></div>
     <div class="menu-glow"></div>
     <div class="menu-inner">
       <div class="menu-tag">Análisis de Algoritmos</div>
       <h1 class="menu-title">Misión<br><span>Comb Sort</span></h1>
-      <p class="menu-subtitle">Ordena la tripulación de la nave de menor a mayor rango aplicando el algoritmo paso a paso. El gap empieza grande y se reduce por 1.3 en cada pasada.</p>
+      <p class="menu-subtitle">Ordena la tripulación de menor a mayor rango aplicando el algoritmo paso a paso. El gap empieza en n/1.3 y se reduce en cada pasada.</p>
       <div class="divider"></div>
       <div class="levels-label">Selecciona una misión</div>
       <div class="level-grid">${levelCards}</div>
@@ -303,10 +362,10 @@ function renderIntro(app){
       <div class="intro-sub">${cfg.planet} &mdash; ${cfg.n} astronautas con rangos mezclados</div>
       <div class="how-box">
         <h4>Cómo jugar</h4>
-        <div class="how-step"><div class="step-num">1</div><div class="step-text">En cada turno se te muestran <b>2 astronautas</b> separados por el <b>gap actual</b>.</div></div>
-        <div class="how-step"><div class="step-num">2</div><div class="step-text">Lee sus rangos. El de <b>menor rango debe quedar primero</b>. ¿Están en orden?</div></div>
-        <div class="how-step"><div class="step-num">3</div><div class="step-text">Presiona <b>Intercambiar</b> o <b>No intercambiar</b> según tu decisión.</div></div>
-        <div class="how-step"><div class="step-num">4</div><div class="step-text">Cada acierto suma puntos. Cada error resta <b>1 vida</b>. Tienes 3 vidas.</div></div>
+        <div class="how-step"><div class="step-num">1</div><div class="step-text">En cada turno se muestran <b>2 astronautas</b> separados por el <b>gap actual</b>.</div></div>
+        <div class="how-step"><div class="step-num">2</div><div class="step-text">Lee sus rangos. El de <b>menor rango debe quedar primero</b>. ¿Ya están en orden?</div></div>
+        <div class="how-step"><div class="step-num">3</div><div class="step-text">Pulsa <b>Intercambiar</b> o <b>No intercambiar</b> — o usa las teclas <b>S / N</b>.</div></div>
+        <div class="how-step"><div class="step-num">4</div><div class="step-text">Cada acierto suma puntos. Cada error resta <b>1 vida</b>. Tienes <b>3 vidas por nivel</b>.</div></div>
       </div>
       <div class="intro-btns">
         <button class="btn-primary" onclick="startGame()">Iniciar misión</button>
@@ -326,36 +385,35 @@ function renderGame(app){
   let livesHtml='';
   for(let k=0;k<3;k++) livesHtml+=`<div class="live-pip${k>=state.lives?' lost':''}">❤️</div>`;
 
-  /* ── Tripulación ── */
+  /* Tripulación */
   let crewHtml='';
   state.crew.forEach((c,idx)=>{
-    let cls='astronaut ';
     const isComparing=idx===i||idx===j;
+    let cls='astronaut ';
     if(isComparing) cls+='comparing';
     else if(state.sortedIndices.has(idx)) cls+='sorted';
     else cls+='normal';
     crewHtml+=`<div class="${cls}">
       <div class="suit" style="background:${c.color}">${c.emoji}</div>
       <div class="name-tag">${c.name}</div>
-      <div class="rank-badge${isComparing?' highlighted':''}">Rango ${c.rank}</div>
+      <div class="rank-badge${isComparing?' highlighted':''}">Rg ${c.rank}</div>
     </div>`;
   });
 
-  /* ── Vista gap ── */
+  /* Vista gap */
   let gapHtml='';
   state.crew.forEach((c,idx)=>{
     const act=idx===i||idx===j;
     gapHtml+=`<div class="gap-slot${act?' active':''}">
-      <div style="font-size:16px">${c.emoji}</div>
+      <div style="font-size:15px">${c.emoji}</div>
       <div>[${idx}]</div>
     </div>`;
-    if(idx===i) gapHtml+=`<div class="gap-bridge">← ${state.gap} →</div>`;
+    if(idx===i) gapHtml+=`<div class="gap-bridge">← gap ${state.gap} →</div>`;
     else if(idx<state.n-1) gapHtml+=`<div class="gap-sep">·</div>`;
   });
 
-  /* ── Feedback msg ── */
   const feedbackHtml=state.lastMsg
-    ?`<div class="msg-box ${state.lastMsg.type}" style="margin-top:.75rem">${state.lastMsg.text}</div>`:'';
+    ?`<div class="msg-box ${state.lastMsg.type}">${state.lastMsg.text}</div>`:'';
 
   app.innerHTML=`
   <div class="game-page">
@@ -370,14 +428,13 @@ function renderGame(app){
     </div>
 
     <div class="game-body">
-      <!-- COLUMNA IZQUIERDA -->
       <div class="game-left">
         <div class="progress-row">
           <div class="progress-track"><div class="progress-fill" style="width:${prog}%"></div></div>
-          <div class="progress-label">Pasada ${state.pass} · ${prog}%</div>
+          <div class="progress-label">Pasada ${state.pass} &nbsp;·&nbsp; ${prog}%</div>
         </div>
         <div class="legend-row">
-          <div class="leg"><div class="leg-dot" style="background:#f59e0b"></div>Comparando ahora</div>
+          <div class="leg"><div class="leg-dot" style="background:#f59e0b"></div>Comparando</div>
           <div class="leg"><div class="leg-dot" style="background:#10b981"></div>Ordenado</div>
           <div class="leg"><div class="leg-dot" style="background:#1e293b"></div>En espera</div>
         </div>
@@ -386,16 +443,15 @@ function renderGame(app){
           <div class="crew-row">${crewHtml}</div>
         </div>
         <div class="panel">
-          <div class="panel-label">Vista del gap = ${state.gap}</div>
+          <div class="panel-label">Visualización del gap = ${state.gap}</div>
           <div class="gap-row">${gapHtml}</div>
         </div>
         <div class="stats-footer">Comparaciones: ${state.comps} &nbsp;·&nbsp; Intercambios: ${state.swaps} &nbsp;·&nbsp; Errores: ${state.mistakes}</div>
       </div>
 
-      <!-- COLUMNA DERECHA -->
       <div class="game-right">
         <div class="compare-card">
-          <div style="font-size:10px;color:#334155;text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:.85rem">Comparación actual</div>
+          <div class="compare-card-label">Comparación actual</div>
           <div class="compare-vs">
             <div class="compare-astronaut">
               <div class="suit-lg" style="background:${a.color}">${a.emoji}</div>
@@ -418,8 +474,9 @@ function renderGame(app){
         </div>
 
         <div class="action-btns">
-          <button class="btn-swap" onclick="handleSwap()">Intercambiar</button>
-          <button class="btn-noswap" onclick="handleNoSwap()">No intercambiar</button>
+          <button class="btn-swap" onclick="handleSwap()">🔀 Intercambiar</button>
+          <button class="btn-noswap" onclick="handleNoSwap()">✓ No intercambiar</button>
+          <div class="kbd-hint"><span><span class="kbd">S</span> intercambiar</span><span><span class="kbd">N</span> no intercambiar</span></div>
           <button class="btn-exit-sm" onclick="selectLevel(null)">Salir de la misión</button>
         </div>
       </div>
@@ -429,9 +486,12 @@ function renderGame(app){
 
 function renderDone(app){
   const stars=state.mistakes===0?3:state.mistakes<=2?2:1;
-  const starFull='★',starEmpty='☆';
-  const starStr=starFull.repeat(stars)+starEmpty.repeat(3-stars);
-  const msgs=['La próxima misión te saldrá mejor. Recuerda: menor rango va primero.','Muy bien — entendiste la lógica del gap y el factor de encogimiento.','Perfecto — aplicaste Comb Sort sin ningún error. Misión exitosa.'];
+  const starStr='★'.repeat(stars)+'☆'.repeat(3-stars);
+  const msgs=[
+    'La próxima misión te saldrá mejor. Recuerda: el menor rango va siempre primero.',
+    'Muy bien — aplicaste la lógica del gap y el factor de encogimiento correctamente.',
+    '🏆 Perfecto — aplicaste Comb Sort sin ningún error. ¡Misión exitosa!'
+  ];
   app.innerHTML=`
   <div class="done-wrap">
     <div class="done-card">
@@ -446,14 +506,14 @@ function renderDone(app){
       <div class="done-msg">${msgs[stars-1]}</div>
       <div class="done-tip">
         <b>Lo que practicaste</b><br>
-        El gap comenzó en <b>${LEVELS[state.lvl].n}</b> y se redujo dividiendo entre 1.3 en cada pasada hasta llegar a 1.<br>
-        Con gap grande se eliminan las "tortugas" — elementos pequeños al final del arreglo.<br>
+        El gap inicial fue <b>${LEVELS[state.lvl].n}</b> → reduciéndose por 1.3 en cada pasada hasta llegar a 1.<br>
+        Los gaps grandes eliminan las "tortugas" — valores pequeños atrapados al final.<br>
         Esta corrida tomó <b>${state.comps}</b> comparaciones para ordenar <b>${state.n}</b> elementos.
       </div>
       <div class="done-btns">
-        ${state.lvl+1<LEVELS.length?`<button class="btn-primary" onclick="selectLevel(${state.lvl+1})">Siguiente misión</button>`:''}
+        ${state.lvl+1<LEVELS.length?`<button class="btn-primary" onclick="selectLevel(${state.lvl+1})">Siguiente misión →</button>`:''}
         <button class="btn-secondary" onclick="selectLevel(${state.lvl})">Repetir</button>
-        <button class="btn-secondary" onclick="selectLevel(null)">Menú principal</button>
+        <button class="btn-secondary" onclick="selectLevel(null)">Menú</button>
       </div>
     </div>
   </div>`;
